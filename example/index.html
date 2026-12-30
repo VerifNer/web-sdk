@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VerifNer — Sandbox SDK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --ink: #0a0a0a;
+        --mut: #5c6370;
+        --line: #e8e9ec;
+        --soft: #f8fafc;
+        --acc: #2e5bff;
+        --ok: #078a4b;
+        --ok-bg: #e8f5e9;
+        --warn: #b45309;
+        --warn-bg: #fef3c7;
+        --bad: #dc2626;
+        --bad-bg: #fee2e2;
+        --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        padding: 32px 16px 64px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: 480px;
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .logo-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+
+      .logo-icon {
+        width: 24px;
+        height: 24px;
+        background: var(--acc);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-icon svg {
+        width: 14px;
+        height: 14px;
+        fill: #fff;
+      }
+
+      .badge-sandbox {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--mut);
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 4px 8px;
+        border-radius: 6px;
+      }
+
+      #kyc {
+        margin-bottom: 20px;
+      }
+
+      .status-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-top: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+      }
+
+      .status-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .verdict-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .verdict-verified {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+
+      .verdict-review {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+
+      .verdict-rejected {
+        background: var(--bad-bg);
+        color: var(--bad);
+      }
+
+      .latency-badge {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--mut);
+        background: var(--soft);
+        border: 1px solid var(--line);
+        padding: 3px 8px;
+        border-radius: 6px;
+      }
+
+      .btn-copy {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+
+      .btn-copy:hover {
+        background: var(--soft);
+      }
+
+      .btn-copy svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .json-wrap {
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        overflow-x: auto;
+        max-height: 440px;
+      }
+
+      pre {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #1e293b;
+      }
+
+      .json-key {
+        color: #0f172a;
+        font-weight: 600;
+      }
+
+      .json-string {
+        color: #047857;
+      }
+
+      .json-number {
+        color: #2563eb;
+      }
+
+      .json-boolean {
+        color: #7c3aed;
+        font-weight: 600;
+      }
+
+      .json-null {
+        color: #64748b;
+        font-style: italic;
+      }
+
+      .processing-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 16px;
+        margin-top: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        display: none;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .spinner-ring {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 3px solid var(--line);
+        border-top-color: var(--acc);
+        animation: spin 0.8s linear infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .log-box {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--mut);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-top: 12px;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="logo-group">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          </div>
+          <span>VerifNer</span>
+        </div>
+        <div class="badge-sandbox">Sandbox</div>
+      </header>
+
+      <div id="kyc"></div>
+
+      <div id="processing-card" class="processing-card">
+        <div class="spinner-ring"></div>
+        <div>
+          <div style="font-size: 13px; font-weight: 600; color: var(--ink);">Traitement de vérification en cours…</div>
+          <div style="font-size: 11.5px; color: var(--mut); margin-top: 2px;">Extraction OCR-B, contrôle MRZ et analyse biométrique</div>
+        </div>
+      </div>
+
+      <div id="result-card" class="status-card" style="display: none;">
+        <div class="status-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="verdict-pill" class="verdict-pill"></span>
+            <span id="latency-badge" class="latency-badge"></span>
+          </div>
+          <button class="btn-copy" onclick="copyJson()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span id="copy-btn-text">Copier le JSON</span>
+          </button>
+        </div>
+        <div class="json-wrap">
+          <pre id="json-output"></pre>
+        </div>
+      </div>
+
+      <div id="log-card" class="log-box">Session : __SESSION_ID__</div>
+    </div>
+
+    <script src="/verifner.iife.js"></script>
+    <script>
+      let latestResult = null;
+      let startTime = null;
+
+      const logCard = document.getElementById('log-card');
+      function updateLog(msg) {
+        logCard.textContent = `Session : __SESSION_ID__\n${msg}`;
+      }
+
+      function highlightJson(json) {
+        if (typeof json !== 'string') {
+          json = JSON.stringify(json, null, 2);
+        }
+        json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return json.replace(
+          /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+          function (match) {
+            let cls = 'json-number';
+            if (/^"/.test(match)) {
+              if (/:$/.test(match)) {
+                cls = 'json-key';
+              } else {
+                cls = 'json-string';
+              }
+            } else if (/true|false/.test(match)) {
+              cls = 'json-boolean';
+            } else if (/null/.test(match)) {
+              cls = 'json-null';
+            }
+            return '<span class="' + cls + '">' + match + '</span>';
+          }
+        );
+      }
+
+      function renderResult(r) {
+        latestResult = r;
+        const resultCard = document.getElementById('result-card');
+        const verdictPill = document.getElementById('verdict-pill');
+        const latencyBadge = document.getElementById('latency-badge');
+        const jsonOutput = document.getElementById('json-output');
+
+        const verdict = (r.status || r.verdict || 'inconnu').toUpperCase();
+        verdictPill.textContent = verdict;
+        verdictPill.className = 'verdict-pill';
+        if (verdict === 'VERIFIED') verdictPill.classList.add('verdict-verified');
+        else if (verdict === 'REVIEW') verdictPill.classList.add('verdict-review');
+        else verdictPill.classList.add('verdict-rejected');
+
+        const lat = r.latency_ms || 0;
+        latencyBadge.textContent = lat > 1000 ? `⚡ ${(lat / 1000).toFixed(2)}s` : `⚡ ${lat} ms`;
+
+        jsonOutput.innerHTML = highlightJson(r);
+        resultCard.style.display = 'block';
+        resultCard.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function copyJson() {
+        if (!latestResult) return;
+        navigator.clipboard.writeText(JSON.stringify(latestResult, null, 2));
+        const btnText = document.getElementById('copy-btn-text');
+        btnText.textContent = 'Copié ! ✓';
+        setTimeout(() => {
+          btnText.textContent = 'Copier le JSON';
+        }, 2000);
+      }
+
+      const flow = VerifNer.create({
+        sessionId: '__SESSION_ID__',
+        clientToken: '__CLIENT_TOKEN__',
+        apiUrl: '__API_URL__',
+        lang: 'fr',
+        onStep: (s) => {
+          updateLog('Étape en cours : ' + s);
+          const procCard = document.getElementById('processing-card');
+          if (s === 'uploading') {
+            startTime = performance.now();
+            if (procCard) procCard.style.display = 'flex';
+            updateLog('Étape en cours : analyse et vérification en cours...');
+          } else {
+            if (procCard) procCard.style.display = 'none';
+          }
+        },
+        onComplete: async (r) => {
+          const procCard = document.getElementById('processing-card');
+          if (procCard) procCard.style.display = 'none';
+          const duration = startTime ? Math.round(performance.now() - startTime) : r.latency_ms;
+          updateLog(`Vérification terminée avec succès (${duration} ms)`);
+          try {
+            const s = await fetch('/session/__SESSION_ID__').then((x) => x.json());
+            renderResult({ ...r, server_status: s.status });
+          } catch (e) {
+            renderResult(r);
+          }
+        },
+        onError: (e) => {
+          const procCard = document.getElementById('processing-card');
+          if (procCard) procCard.style.display = 'none';
+          updateLog('Erreur ' + e.code + ': ' + e.message);
+        },
+      });
+
+      flow.mount(document.getElementById('kyc'));
+    </script>
+  </body>
+</html>

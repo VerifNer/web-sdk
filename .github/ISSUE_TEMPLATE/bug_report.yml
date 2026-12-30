@@ -1,0 +1,56 @@
+name: 🐛 Bug report
+description: Report a reproducible bug or regression in the web SDK.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ This issue is public. Never paste a key, a client token, a session or verification id, or a photo of a real identity document or face. Use a test key and synthetic images. Security issues go through [SECURITY.md](https://github.com/VerifNer/web-sdk/blob/main/SECURITY.md).
+  - type: checkboxes
+    attributes:
+      label: Before submitting a new issue
+      options:
+        - label: I tested with the latest version of `@verifner/web`, as the bug might already be fixed.
+          required: true
+        - label: I checked for duplicate issues.
+          required: true
+        - label: This issue contains no key, token, identifier, contact detail, or real identity document or face.
+          required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Bug summary
+      description: What happens, and what you expected instead. Error codes from `onError` and console messages help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SDK version
+      placeholder: "x.y.z"
+    validations:
+      required: true
+  - type: input
+    id: loading
+    attributes:
+      label: How the SDK is loaded
+      description: cdn.verifner.com, jsDelivr, or npm with a bundler (which one).
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, device and OS
+      description: Include whether it runs in an in-app browser or a WebView.
+      placeholder: "e.g. Chrome 131, Tecno Spark 10, Android 13"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1. …
+        2. …
+    validations:
+      required: true

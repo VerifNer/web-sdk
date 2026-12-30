@@ -1,0 +1,68 @@
+# Changelog
+
+Every change an integrator can see, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Fixed
+
+- Text on the accent colour of a custom brand is white or ink, whichever
+  contrasts more. A fixed luminance cut put white text on orange, green or
+  light blue accents at about 2:1; dark accents, VerifNer's blue included,
+  stay white. Same rule as the React Native SDK.
+
+### Changed
+
+- The SDK now lives in its own public repository,
+  [VerifNer/web-sdk](https://github.com/VerifNer/web-sdk). Versions up to
+  0.6.0 were published from VerifNer's platform repository; the package name,
+  the CDN addresses and the API are unchanged.
+
+## [0.6.0] - 2026-12-22
+
+### Added
+
+- The document screen asks for the issuing country (searchable, round flags)
+  and offers the documents read for it. Options `country`, `countries` and
+  `flags`.
+- The MRZ is read in the browser while the camera is open: the shutter lights
+  up once every check digit passes, and a shot that does not read gets a
+  warning on the review screen. Option `mrzCheck`.
+- A head-turn liveness challenge after the selfie, judged by the API. Option
+  `liveness` (on by default).
+
+### Changed
+
+- The font, the flags and the face detector load from cdn.verifner.com.
+- The photo check raises fewer false alarms: a finger on the margin of a
+  passport or paper card is fine, and its advice is worded as a suggestion.
+
+## [0.5.0] - 2026-09-29
+
+### Added
+
+- A photo check on the review screen of each document shot: VerifNer's
+  vision model says what to fix. Advice only. Option `precheck`.
+
+## [0.4.0] - 2026-09-29
+
+### Added
+
+- A guided selfie with face detection in the browser.
+
+### Changed
+
+- Capture is manual by default: the shutter lights up when the view is
+  clean and steady. `autoCapture: true` keeps the automatic shot.
+
+## [0.3.0] - 2026-09-29
+
+The first version published on npm.
+
+[Unreleased]: https://github.com/VerifNer/web-sdk/commits/main
+[0.6.0]: https://www.npmjs.com/package/@verifner/web/v/0.6.0
+[0.5.0]: https://www.npmjs.com/package/@verifner/web/v/0.5.0
+[0.4.0]: https://www.npmjs.com/package/@verifner/web/v/0.4.0
+[0.3.0]: https://www.npmjs.com/package/@verifner/web/v/0.3.0

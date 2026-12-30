@@ -1,0 +1,62 @@
+{
+  "name": "@verifner/web",
+  "version": "0.6.0",
+  "description": "VerifNer web SDK: guided identity document and selfie capture, with liveness, for identity verification",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/verifner.js",
+  "module": "./dist/verifner.js",
+  "types": "./dist/types/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/src/index.d.ts",
+      "import": "./dist/verifner.js",
+      "default": "./dist/verifner.iife.js"
+    }
+  },
+  "files": [
+    "dist/verifner.js",
+    "dist/verifner.iife.js",
+    "dist/*.map",
+    "dist/types/src/**/*.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.json",
+    "dev": "vite build --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "example": "node example/server.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "sharp": "0.35.4",
+    "tsx": "^4.19.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  },
+  "keywords": [
+    "kyc",
+    "identity-verification",
+    "document-capture",
+    "selfie",
+    "liveness",
+    "mrz",
+    "niger",
+    "verifner"
+  ],
+  "homepage": "https://docs.verifner.com/guides/web-sdk",
+  "bugs": {
+    "url": "https://github.com/VerifNer/web-sdk/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VerifNer/web-sdk.git"
+  }
+}

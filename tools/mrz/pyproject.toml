@@ -1,0 +1,13 @@
+[project]
+name = "verifner-web-mrz-tools"
+version = "0.0.0"
+description = "Training tools for the web SDK's MRZ reader: renders synthetic MRZs and trains the int8 network embedded in src/mrz-model.ts"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "opencv-python-headless>=4.9",
+  "pillow>=10.2",
+]
+
+[tool.uv]
+package = false

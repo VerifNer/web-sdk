@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.jpg binary
+test/fixtures/facefinder binary
