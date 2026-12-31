@@ -33,7 +33,7 @@ use": do not train on it.
     for d in syn spec held; do node --import tsx tools/mrz/cells.ts $T/$d/labels.jsonl $T/$d/cells.bin; done
     uv run --project tools/mrz python tools/mrz/train.py --train $T/syn/cells.bin $T/spec/cells.bin --test $T/held/cells.bin --out src/mrz-model.ts
     node --import tsx tools/mrz/eval.ts $T/held/labels.jsonl
-    node --import tsx tools/mrz/eval.ts --format TD1 <real card backs…>   # counts only
+    node --import tsx tools/mrz/eval.ts --format TD1 <images…>   # unlabelled images: counts only
 
 `cells.ts` cuts cells with the SDK's own `findMrz` and `cells`, so a change to
 either means cutting and training again. Check the labels: the sidecar's own
