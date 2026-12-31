@@ -6,6 +6,8 @@ Every change an integrator can see, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-31
+
 ### Fixed
 
 - Text on the accent colour of a custom brand is white or ink, whichever
@@ -61,7 +63,8 @@ Every change an integrator can see, newest first. The format follows
 
 The first version published on npm.
 
-[Unreleased]: https://github.com/VerifNer/web-sdk/commits/main
+[Unreleased]: https://github.com/VerifNer/web-sdk/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/VerifNer/web-sdk/releases/tag/v0.6.1
 [0.6.0]: https://www.npmjs.com/package/@verifner/web/v/0.6.0
 [0.5.0]: https://www.npmjs.com/package/@verifner/web/v/0.5.0
 [0.4.0]: https://www.npmjs.com/package/@verifner/web/v/0.4.0
