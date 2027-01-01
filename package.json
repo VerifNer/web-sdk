@@ -1,6 +1,6 @@
 {
   "name": "@verifner/web",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "VerifNer web SDK: guided identity document and selfie capture, with liveness, for identity verification",
   "license": "MIT",
   "type": "module",

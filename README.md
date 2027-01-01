@@ -39,7 +39,7 @@ person back with `redirect_url`: see
 
 ## Quick start
 
-    <script src="https://cdn.verifner.com/web/0.7/verifner.iife.js"></script>
+    <script src="https://cdn.verifner.com/web/0.8/verifner.iife.js"></script>
     <div id="kyc"></div>
     <script>
       VerifNer.create({
@@ -67,8 +67,8 @@ Or `npm install @verifner/web`, then `import { create } from '@verifner/web'`.
 
 ## Loading
 
-`cdn.verifner.com/web/0.7/` always holds the latest 0.7.x; pin an exact
-version, with Subresource Integrity, from `cdn.verifner.com/web/0.7.0/`
+`cdn.verifner.com/web/0.8/` always holds the latest 0.8.x; pin an exact
+version, with Subresource Integrity, from `cdn.verifner.com/web/0.8.0/`
 (hashes in `cdn.verifner.com/web/index.json`). The same files are on npm and
 on jsDelivr. The SDK fetches its font, flags and face detector from
 cdn.verifner.com; a Content Security Policy needs it in `font-src`,
@@ -80,7 +80,8 @@ Welcome (steps, consent, language) → document: the issuing country
 (searchable, the region first, names in the flow's language from the browser)
 and the documents read for it: every country's passport; identity cards for
 Niger (AES card, older paper card), Mali and Burkina Faso (AES card), Senegal
-and Côte d'Ivoire (ECOWAS card) and Ghana (Ghana Card). Skipped when
+and Côte d'Ivoire (ECOWAS card), Ghana (Ghana Card) and Cameroon (upright
+card). Skipped when
 `documentType` is `passport`. The list is `src/countries.ts`, kept in step
 with [the documents the API reads](https://docs.verifner.com/en/concepts/documents)
 → how to prepare it, with tips and an illustration → camera (the front, then

@@ -40,7 +40,7 @@ l'ouvrir aussi et récupérer la personne avec `redirect_url` : voir
 
 ## Démarrage rapide
 
-    <script src="https://cdn.verifner.com/web/0.7/verifner.iife.js"></script>
+    <script src="https://cdn.verifner.com/web/0.8/verifner.iife.js"></script>
     <div id="kyc"></div>
     <script>
       VerifNer.create({
@@ -68,9 +68,9 @@ Ou `npm install @verifner/web`, puis `import { create } from '@verifner/web'`.
 
 ## Chargement
 
-`cdn.verifner.com/web/0.7/` contient toujours la dernière 0.7.x ; pour figer
+`cdn.verifner.com/web/0.8/` contient toujours la dernière 0.8.x ; pour figer
 une version exacte, avec Subresource Integrity, utilisez
-`cdn.verifner.com/web/0.7.0/` (empreintes dans `cdn.verifner.com/web/index.json`).
+`cdn.verifner.com/web/0.8.0/` (empreintes dans `cdn.verifner.com/web/index.json`).
 Les mêmes fichiers sont sur npm et sur jsDelivr. Le SDK charge sa police, ses
 drapeaux et son détecteur de visage depuis cdn.verifner.com ; une Content
 Security Policy doit l'autoriser dans `font-src`, `img-src` et `connect-src`,
@@ -82,7 +82,8 @@ Accueil (étapes, consentement, langue) → document : le pays émetteur (avec
 recherche, la région d'abord, les noms dans la langue du parcours) et les
 documents lus pour lui : le passeport de tous les pays ; les cartes d'identité
 du Niger (carte AES, ancienne carte papier), du Mali et du Burkina Faso (carte
-AES), du Sénégal et de Côte d'Ivoire (carte CEDEAO) et du Ghana (Ghana Card).
+AES), du Sénégal et de Côte d'Ivoire (carte CEDEAO), du Ghana (Ghana Card) et
+du Cameroun (carte verticale).
 Sauté quand `documentType` vaut `passport`. La liste est dans
 `src/countries.ts`, tenue à jour avec [les documents que lit l'API](https://docs.verifner.com/concepts/documents)
 → comment le préparer, avec conseils et illustration → caméra (le recto, puis
