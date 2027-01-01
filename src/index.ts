@@ -1299,4 +1299,4 @@ export function create(options: Options): Flow {
 }
 
 
-export const version = '0.7.0';
+export const version = '0.8.0';

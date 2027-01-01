@@ -6,6 +6,8 @@ Every change an integrator can see, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
 ### Added
 
 - Cameroon's identity card (2022) is offered for Cameroon, sent as a `cni`.
@@ -102,7 +104,8 @@ Every change an integrator can see, newest first. The format follows
 
 The first version published on npm.
 
-[Unreleased]: https://github.com/VerifNer/web-sdk/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/VerifNer/web-sdk/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/VerifNer/web-sdk/releases/tag/v0.8.0
 [0.7.0]: https://github.com/VerifNer/web-sdk/releases/tag/v0.7.0
 [0.6.1]: https://github.com/VerifNer/web-sdk/releases/tag/v0.6.1
 [0.6.0]: https://www.npmjs.com/package/@verifner/web/v/0.6.0
