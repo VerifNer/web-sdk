@@ -1290,4 +1290,4 @@ export function create(options: Options): Flow {
 }
 
 
-export const version = '0.5.0';
+export const version = '0.7.0';

@@ -6,6 +6,8 @@ Every change an integrator can see, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-01
+
 ### Added
 
 - The head-turn challenge follows the head: a ring of ticks around the oval
@@ -32,6 +34,8 @@ Every change an integrator can see, newest first. The format follows
   1920 × 1440 picture, and Chrome on at least one Android phone picked the
   back camera for its larger picture. A camera that says nothing of where it
   faces (a laptop's) is still taken.
+- `version` says 0.7.0. It still said 0.5.0 in 0.6.0 and 0.6.1; a test now
+  holds it to the package's version.
 
 ## [0.6.1] - 2026-12-31
 
@@ -90,7 +94,8 @@ Every change an integrator can see, newest first. The format follows
 
 The first version published on npm.
 
-[Unreleased]: https://github.com/VerifNer/web-sdk/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/VerifNer/web-sdk/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/VerifNer/web-sdk/releases/tag/v0.7.0
 [0.6.1]: https://github.com/VerifNer/web-sdk/releases/tag/v0.6.1
 [0.6.0]: https://www.npmjs.com/package/@verifner/web/v/0.6.0
 [0.5.0]: https://www.npmjs.com/package/@verifner/web/v/0.5.0

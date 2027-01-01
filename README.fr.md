@@ -40,7 +40,7 @@ l'ouvrir aussi et récupérer la personne avec `redirect_url` : voir
 
 ## Démarrage rapide
 
-    <script src="https://cdn.verifner.com/web/0.6/verifner.iife.js"></script>
+    <script src="https://cdn.verifner.com/web/0.7/verifner.iife.js"></script>
     <div id="kyc"></div>
     <script>
       VerifNer.create({
@@ -68,9 +68,9 @@ Ou `npm install @verifner/web`, puis `import { create } from '@verifner/web'`.
 
 ## Chargement
 
-`cdn.verifner.com/web/0.6/` contient toujours la dernière 0.6.x ; pour figer
+`cdn.verifner.com/web/0.7/` contient toujours la dernière 0.7.x ; pour figer
 une version exacte, avec Subresource Integrity, utilisez
-`cdn.verifner.com/web/0.6.0/` (empreintes dans `cdn.verifner.com/web/index.json`).
+`cdn.verifner.com/web/0.7.0/` (empreintes dans `cdn.verifner.com/web/index.json`).
 Les mêmes fichiers sont sur npm et sur jsDelivr. Le SDK charge sa police, ses
 drapeaux et son détecteur de visage depuis cdn.verifner.com ; une Content
 Security Policy doit l'autoriser dans `font-src`, `img-src` et `connect-src`,
