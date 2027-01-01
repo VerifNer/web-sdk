@@ -143,10 +143,17 @@ const S = {
   tipLook: ['Regard vers l’objectif', 'Looking at the camera'],
   takeSelfie: ['Prendre le selfie', 'Take the selfie'],
   // The head-turn challenge after the selfie (liveness.ts). The preview is mirrored, so "your left" is on the person's left.
-  liveIntro: ['Maintenant, suivez la flèche en gardant le visage dans l’ovale', 'Now follow the arrow, keeping your face in the oval'],
-  liveLeft: ['Tournez lentement la tête vers votre gauche', 'Slowly turn your head to your left'],
-  liveRight: ['Tournez lentement la tête vers votre droite', 'Slowly turn your head to your right'],
+  liveIntro: ['Regardez l’écran, la tête droite. Un petit mouvement suffira', 'Look at the screen, head straight. A small movement will do'],
+  liveLeft: ['Tournez doucement la tête vers votre gauche', 'Gently turn your head to your left'],
+  liveRight: ['Tournez doucement la tête vers votre droite', 'Gently turn your head to your right'],
   liveUp: ['Levez lentement la tête', 'Slowly lift your head'],
+  // The ring (headpose.ts): hints when the head does not get there, then the way back.
+  liveMore: ['Encore un peu, les yeux sur l’écran', 'A little more, eyes on the screen'],
+  liveWrongWay: ['De l’autre côté', 'The other way'],
+  liveFace: ['Gardez votre visage dans l’ovale', 'Keep your face in the oval'],
+  liveFrontal: ['Regardez l’écran bien en face', 'Face the screen'],
+  liveBack: ['C’est bon, revenez face à l’écran', 'Good, now face the screen again'],
+  liveWait: ['Un instant…', 'One moment…'],
   liveDone: ['Merci, c’est tout', 'Thank you, that is all'],
   chkMoved: ['Vous avez suivi la flèche', 'You followed the arrow'],
 

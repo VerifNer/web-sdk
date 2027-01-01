@@ -57,6 +57,7 @@ person back with `redirect_url`: see
         // faceModel: false,        // selfie: light and sharpness only, no face detection
         // mrzCheck: false,         // do not read the MRZ in the browser before the shutter lights up
         // liveness: false,         // skip the head-turn challenge (the verdict then goes no further than review)
+        // headModel: false,        // pace the head turns with a timer instead of the ring that follows the head
         onComplete: (r) => console.log(r.verdict),
         onError: (e) => console.log(e.code),
       }).mount(document.getElementById('kyc'));
@@ -107,6 +108,22 @@ order, while the SDK takes a few small frames. They go up with the selfie and
 the API judges them; nothing is decided in the browser and the frames are
 never stored. `liveness: false` skips the challenge, and the verdict then
 goes no further than `review`.
+
+A ring of ticks around the oval follows the head: the side asked fills as the
+person turns and goes green once the turn is held, then the other side. There
+is no timer to race, so the eyes stay on the screen; a hint appears when the
+turn is too small or goes the wrong way. The head is tracked in the browser by
+MediaPipe's Face Landmarker (Google, Apache 2.0), loaded at run time, never
+bundled: about 6 MB (WebAssembly engine and model) fetched from
+cdn.verifner.com while the person photographs their document, with the
+library's usage reporting to Google removed. Set `headModel` to a folder of
+your own holding `vision_bundle.mjs`, `wasm/` and `face_landmarker.task`, or
+`false` to skip it. Without it, or when it cannot load in time, an arrow and
+a timer pace the turns, as before.
+
+With a Content Security Policy, the ring needs `https://cdn.verifner.com` in
+`script-src` and `connect-src`, and `'wasm-unsafe-eval'` in `script-src`;
+without them the timer takes over.
 
 ## Face detection
 

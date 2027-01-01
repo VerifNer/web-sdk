@@ -170,6 +170,7 @@ export const CSS = `
 .vn-arrow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:64px;line-height:1;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5);pointer-events:none;animation:vn-nudge 1.2s ease-in-out infinite}
 .vn-arrow.vn-left{margin-left:-38%}.vn-arrow.vn-right{margin-left:38%}.vn-arrow.vn-up{margin-top:-42%}
 @keyframes vn-nudge{0%,100%{opacity:.75}50%{opacity:1}}
+.vn-headring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .vn-liveprog{position:absolute;left:12%;right:12%;bottom:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
 .vn-liveprog>i{display:block;height:100%;width:0;background:var(--vn-ok-dot);transition:width .12s linear}
 .vn-controls{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:360px;padding:14px 8px 26px}
