@@ -13,6 +13,13 @@ Every change an integrator can see, newest first. The format follows
   Swift and Flutter SDKs do. A branding logo or initial still replaces it, and
   the symbol stays in « Sécurisé par VerifNer ».
 
+### Fixed
+
+- The selfie opens the front camera. It was asked as a preference next to a
+  1920 × 1440 picture, and Chrome on at least one Android phone picked the
+  back camera for its larger picture. A camera that says nothing of where it
+  faces (a laptop's) is still taken.
+
 ## [0.6.1] - 2026-12-31
 
 ### Fixed

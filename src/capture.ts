@@ -69,10 +69,20 @@ export class Camera {
   }
 
   async start(facing: Facing): Promise<void> {
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1440 } },
-      audio: false,
-    });
+    const size = { width: { ideal: 1920 }, height: { ideal: 1440 } };
+    try {
+      // The selfie needs the front camera: as a mere preference, Chrome on a
+      // Pixel 7 Pro traded it for the back camera's larger picture.
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing === 'user' ? { exact: facing } : { ideal: facing }, ...size },
+        audio: false,
+      });
+    } catch (e) {
+      // A laptop webcam says nothing of where it faces: take it anyway.
+      const name = (e as { name?: unknown } | null)?.name;
+      if (facing !== 'user' || (name !== 'OverconstrainedError' && name !== 'NotFoundError')) throw e;
+      this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, ...size }, audio: false });
+    }
     this.video.srcObject = this.stream;
     this.video.setAttribute('playsinline', 'true');
     this.video.muted = true;
