@@ -58,6 +58,7 @@ l'ouvrir aussi et récupérer la personne avec `redirect_url` : voir
         // faceModel: false,        // selfie : lumière et netteté seulement, sans détection du visage
         // mrzCheck: false,         // ne lit pas la MRZ dans le navigateur avant d'allumer le déclencheur
         // liveness: false,         // sans défi de mouvements de tête (le verdict ne dépasse plus review)
+        // headModel: false,        // des mouvements de tête rythmés par un minuteur au lieu de l'anneau qui suit la tête
         onComplete: (r) => console.log(r.verdict),
         onError: (e) => console.log(e.code),
       }).mount(document.getElementById('kyc'));
@@ -110,6 +111,24 @@ ordre tiré au hasard, pendant que le SDK prend quelques petites images. Elles
 partent avec le selfie et l'API les juge ; rien n'est décidé dans le
 navigateur et les images ne sont jamais conservées. `liveness: false` saute
 le défi, et le verdict ne dépasse alors plus `review`.
+
+Un anneau de graduations autour de l'ovale suit la tête : le côté demandé se
+remplit à mesure que la personne tourne et passe au vert quand le mouvement
+est tenu, puis vient l'autre côté. Aucun minuteur à suivre, les yeux restent
+sur l'écran ; un conseil s'affiche si le mouvement est trop petit ou part du
+mauvais côté. La tête est suivie dans le navigateur par le Face Landmarker de
+MediaPipe (Google, licence Apache 2.0), chargé à l'exécution, jamais
+embarqué : 6 Mo environ (moteur WebAssembly et modèle) téléchargés depuis
+cdn.verifner.com pendant que la personne photographie son document, sans les
+statistiques d'usage que la bibliothèque envoie à Google. `headModel` désigne
+un dossier à vous contenant `vision_bundle.mjs`, `wasm/` et
+`face_landmarker.task`, ou `false` pour s'en passer. Sans lui, ou s'il ne se
+charge pas à temps, une flèche et un minuteur rythment les mouvements, comme
+avant.
+
+Avec une Content Security Policy, l'anneau demande `https://cdn.verifner.com`
+dans `script-src` et `connect-src`, et `'wasm-unsafe-eval'` dans
+`script-src` ; sans eux, le minuteur prend le relais.
 
 ## Détection du visage
 

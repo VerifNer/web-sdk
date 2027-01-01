@@ -13,6 +13,8 @@ import { Camera, GUIDES, type Facing, type Guide } from './capture.js';
 import type { MrzFormat } from './mrz.js';
 import { loadFaceFinder, type FaceProblem } from './face.js';
 import { arrowFor, Burst, pickChallenge, type Direction } from './liveness.js';
+import { HeadChallenge, type HeadHint, type Turn } from './headpose.js';
+import { DEFAULT_HEAD_MODEL_URL, loadHeadTracker, type HeadTracker } from './tracker.js';
 import { fileToJpeg, smallJpeg, toBase64, toJpeg } from './compress.js';
 import { FLIP_ILLUSTRATION, I, MARK, SELFIE_ILLUSTRATION, WELCOME_ILLUSTRATION, documentIllustration } from './icons.js';
 import { NEARBY, allowedCountries, cardOf, countryName, countryOf, hasPaperCard, searchCountries, type CardKind } from './countries.js';
@@ -27,6 +29,7 @@ export type { FrameQuality } from './quality.js';
 export { assess, sharpness, glare, toGray, QUALITY } from './quality.js';
 
 export type DocumentType = 'cni' | 'passport';
+export { DEFAULT_HEAD_MODEL_URL } from './tracker.js';
 
 export interface VerificationResult {
   id: string;
@@ -65,6 +68,11 @@ export interface Branding {
 /** Screens a preview can show, without camera or network. */
 export type PreviewScreen = 'welcome' | 'document' | 'prepare' | 'front' | 'review' | 'flip' | 'selfiePrep' | 'selfie' | 'sending' | 'result';
 export const PREVIEW_SCREENS: PreviewScreen[] = ['welcome', 'document', 'prepare', 'front', 'review', 'flip', 'selfiePrep', 'selfie', 'sending', 'result'];
+
+/** How long the selfie waits for a head tracker still loading before pacing the turns with the timer. */
+const TRACKER_WAIT_MS = 5000;
+/** Ticks around the oval in the liveness ring. */
+const RING_TICKS = 64;
 
 /** The face detector's cascade (pico.js facefinder, MIT), next to the font on the capture page. */
 export const DEFAULT_FACE_MODEL_URL = 'https://cdn.verifner.com/models/facefinder';
@@ -130,10 +138,18 @@ export interface Options {
   /**
    * After the selfie, ask the person to turn their head left and right in a
    * random order and send the small frames taken meanwhile, so the API can add
-   * its liveness check (a printed photo or a screen cannot follow). About six
-   * seconds. Default true; needs the selfie.
+   * its liveness check (a printed photo or a screen cannot follow). A ring
+   * around the oval follows the head, so a small turn with the eyes on the
+   * screen is enough; a few seconds. Default true; needs the selfie.
    */
   liveness?: boolean;
+  /**
+   * Where the head tracker behind that ring is loaded from (MediaPipe's Face
+   * Landmarker, about 6 MB, fetched while the document is photographed), or
+   * false to pace the head turns with a timer instead. Its folder holds
+   * `vision_bundle.mjs`, `wasm/` and `face_landmarker.task`.
+   */
+  headModel?: string | false;
   /** Look of the flow; by default the one the API sends with the session. */
   branding?: Branding;
   /** Render one screen, inert, with no camera and no network: for the console's preview. */
@@ -805,7 +821,7 @@ export function create(options: Options): Flow {
       if (kind === 'selfie' && o.liveness) {
         // The frontal shot is the reference; the burst that follows is measured against it.
         const selfie = await toJpeg(g.canvas, g.width, g.height);
-        burst = await challenge(camera, stage, shutter, setStatus);
+        burst = await livenessChallenge(camera, stage, shutter, setStatus);
         stopCamera();
         return review(kind, selfie);
       }
@@ -841,6 +857,8 @@ export function create(options: Options): Flow {
       },
     });
     camera.mrz = mrzFormat;
+    // The head tracker is large: it downloads while the document is photographed.
+    if (o.selfie && o.liveness && o.headModel !== false) void loadHeadTracker(o.headModel ?? DEFAULT_HEAD_MODEL_URL);
     if (kind === 'selfie' && o.faceModel !== false) {
       const cam = camera;
       void loadFaceFinder(o.faceModel ?? DEFAULT_FACE_MODEL_URL).then((f) => {
@@ -858,6 +876,132 @@ export function create(options: Options): Flow {
   function stopCamera() {
     camera?.stop();
     camera = null;
+  }
+
+  type Burst_ = { challenge: Direction[]; frames: Blob[] };
+  type SetStatus = (text: string, tone?: '' | 'warn' | 'ok') => void;
+
+  /**
+   * The head turns after the selfie: the ring that follows the head when the
+   * tracker is there (or arrives within a few seconds), the timer otherwise,
+   * or when the tracker never sees a steady face.
+   */
+  async function livenessChallenge(cam: Camera, stage: HTMLElement, shutter: HTMLButtonElement, setStatus: SetStatus): Promise<Burst_> {
+    shutter.disabled = true;
+    shutter.classList.remove('vn-ready');
+    stage.querySelector('.vn-frame')?.classList.remove('vn-good', 'vn-bad');
+    let tracker: HeadTracker | null = null;
+    if (o.headModel !== false) {
+      setStatus(T('liveWait'), '');
+      tracker = await Promise.race([loadHeadTracker(o.headModel ?? DEFAULT_HEAD_MODEL_URL), new Promise<null>((r) => window.setTimeout(() => r(null), TRACKER_WAIT_MS))]);
+    }
+    if (tracker && camera === cam) {
+      const ringed = await ringChallenge(cam, tracker, stage, setStatus);
+      if (ringed) return ringed;
+    }
+    return challenge(cam, stage, shutter, setStatus);
+  }
+
+  /**
+   * Design A of the liveness canvas: ticks around the oval, the side asked
+   * filling from the ear line as the head turns and turning green once held.
+   * Resolves null when the tracker never settled, so the timer takes over.
+   */
+  function ringChallenge(cam: Camera, tracker: HeadTracker, stage: HTMLElement, setStatus: SetStatus) {
+    return new Promise<Burst_ | null>((resolve) => {
+      const directions: Turn[] = pickChallenge().filter((d): d is Turn => d !== 'up');
+      const run = new HeadChallenge(directions, performance.now());
+      const canvas = h('canvas', 'vn-headring');
+      canvas.setAttribute('aria-hidden', 'true');
+      stage.append(canvas);
+      const css = root ? getComputedStyle(root) : null;
+      const acc = css?.getPropertyValue('--vn-acc').trim() || '#2e5bff';
+      const ok = css?.getPropertyValue('--vn-ok-dot').trim() || '#22a052';
+      const guide = GUIDES.selfie;
+      const frames: Blob[] = [];
+      const pending: Promise<void>[] = [];
+      let said = '';
+      const say = (text: string, tone: '' | 'warn' | 'ok') => {
+        if (text !== said) setStatus((said = text), tone);
+      };
+      const draw = (progress: number[], current: number, finished: boolean) => {
+        const w = canvas.clientWidth;
+        const hh = canvas.clientHeight;
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.round(w * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(hh * dpr);
+        }
+        const g = canvas.getContext('2d');
+        if (!g) return;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, w, hh);
+        // The oval of .vn-cut: guide.span of the stage's width, guide.ratio wide for its height, centred.
+        const rx = (w * guide.span) / 2 + 9;
+        const ry = (w * guide.span) / guide.ratio / 2 + 9;
+        for (let i = 0; i < RING_TICKS; i++) {
+          const a = (i / RING_TICKS) * Math.PI * 2;
+          const c = Math.cos(a);
+          const s = Math.sin(a);
+          // The preview is mirrored: the person's left is the stage's left.
+          const side: Turn | null = c < -0.05 ? 'left' : c > 0.05 ? 'right' : null;
+          const k = side ? directions.indexOf(side) : -1;
+          const fromEar = Math.abs(Math.atan2(s, Math.abs(c))) / (Math.PI / 2);
+          let color = 'rgba(255,255,255,.35)';
+          if (finished || (k >= 0 && progress[k]! >= 1)) color = ok;
+          else if (k === current && fromEar <= progress[k]!) color = acc;
+          g.save();
+          g.translate(w / 2 + rx * c, hh / 2 + ry * s);
+          g.rotate(Math.atan2(ry * s, rx * c));
+          g.fillStyle = color;
+          g.beginPath();
+          g.rect(0, -1.5, 13, 3);
+          g.fill();
+          g.restore();
+        }
+      };
+      const hintText: Record<HeadHint, Key> = { face: 'liveFace', frontal: 'liveFrontal', more: 'liveMore', wrongWay: 'liveWrongWay' };
+      say(T('liveIntro'), '');
+      const tick = () => {
+        if (camera !== cam) {
+          // The screen was left (back, destroy): stop quietly, the selfie is dropped with it.
+          canvas.remove();
+          return;
+        }
+        const now = performance.now();
+        let reading = { faces: 0, turn: null as number | null };
+        try {
+          reading = tracker.read(cam.headFrame(), now);
+        } catch {
+          // A tracker that throws counts as seeing nothing; the settle gives up in time.
+        }
+        const st = run.update(now, reading);
+        if (st.capture) {
+          const g = cam.grab(false);
+          pending.push(smallJpeg(g.canvas, g.width, g.height).then((b) => void frames.push(b)));
+        }
+        const current = st.direction ? directions.indexOf(st.direction) : -1;
+        draw(st.progress, current, st.phase === 'back' || (st.phase === 'done' && !st.gaveUp));
+        if (st.phase === 'done') {
+          if (st.gaveUp === 'settle') {
+            canvas.remove();
+            return resolve(null);
+          }
+          say(T('liveDone'), 'ok');
+          void Promise.all(pending).then(() => {
+            canvas.remove();
+            resolve({ challenge: directions, frames });
+          });
+          return;
+        }
+        if (st.hint) say(T(hintText[st.hint]), 'warn');
+        else if (st.phase === 'settle') say(T('liveIntro'), '');
+        else if (st.phase === 'back') say(T('liveBack'), 'ok');
+        else if (st.direction) say(T(st.direction === 'left' ? 'liveLeft' : 'liveRight'), '');
+        window.requestAnimationFrame(tick);
+      };
+      window.requestAnimationFrame(tick);
+    });
   }
 
   /**

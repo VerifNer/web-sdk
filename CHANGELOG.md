@@ -6,8 +6,21 @@ Every change an integrator can see, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The head-turn challenge follows the head: a ring of ticks around the oval
+  fills on the side asked as the person turns, and goes green once the turn is
+  held, with no timer to race and the eyes kept on the screen. The head is
+  tracked in the browser by MediaPipe's Face Landmarker (Apache 2.0), about
+  6 MB loaded at run time from cdn.verifner.com while the document is
+  photographed, its usage reporting removed. Option `headModel` (a folder URL,
+  or `false` for the timer). The API judges the frames as before.
+
 ### Changed
 
+- Without head tracking (or while it cannot load), each direction of the timed
+  challenge lasts 3 s instead of 2.2 s, a frame every 600 ms, and the
+  instructions say to turn gently.
 - The welcome screen shows an illustration, a document and a face inside the
   capture frame, in place of the VerifNer symbol alone, as the React Native,
   Swift and Flutter SDKs do. A branding logo or initial still replaces it, and

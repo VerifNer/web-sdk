@@ -1,20 +1,22 @@
 // Active liveness: after the frontal selfie, the person is asked to turn their
 // head in a random order while small frames are taken. The phone only paces
 // the challenge and collects; the server reads the head pose on each frame
-// against the selfie and judges the sequence (the `liveness` check). This file
-// is the pure part: the challenge and its timing.
+// against the selfie and judges the sequence (the `liveness` check). When the
+// browser can track the head, the ring of headpose.ts follows it; this file
+// is the challenge and the timer used when it cannot.
 
 /** The person's own directions: `left` is towards their left shoulder. */
 export type Direction = 'left' | 'right' | 'up';
 
 /**
- * How long each direction is shown, and how often a frame is taken. A person
- * needs about a second to read the arrow, come back from the previous turn and
- * turn the other way: with 1.6 s per direction the second turn was reached
- * only as the burst ended, and the check missed it on the first phone tests.
+ * Without head tracking: how long each direction is shown, and how often a
+ * frame is taken. A person needs about a second to read the arrow, come back
+ * from the previous turn and turn the other way: with 1.6 s per direction the
+ * second turn was reached only as the burst ended, and 2.2 s still left people
+ * who turned far, eyes off the screen, behind the arrow.
  */
-export const DIRECTION_MS = 2200;
-export const FRAME_MS = 450;
+export const DIRECTION_MS = 3000;
+export const FRAME_MS = 600;
 /** The API accepts up to 12 frames: (LEAD + 2 × DIRECTION + TAIL) / FRAME is 12. */
 export const MAX_FRAMES = 12;
 /** A moment before the first instruction, so the first frames are neutral. */

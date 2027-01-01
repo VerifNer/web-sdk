@@ -44,6 +44,9 @@ export const MRZ_LIVE_WIDTH = 960;
 /** A valid reading counts this long: the next ones may fail on a frame that moved. */
 export const MRZ_FRESH_MS = 1500;
 
+/** Width of the frames the head tracker reads: the face fills a good part of the stage, so this is plenty. */
+export const HEAD_FRAME_WIDTH = 360;
+
 export class Camera {
   private stream: MediaStream | null = null;
   private timer: number | null = null;
@@ -171,6 +174,30 @@ export class Camera {
     ctx.drawImage(this.video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, fw, fh);
     const gray = toGray(ctx.getImageData(0, 0, fw, fh).data, fw, fh);
     return faceProblem(this.faces!.detect(gray, fw, fh), fw, fh, this.guide);
+  }
+
+  private readonly headProbe = document.createElement('canvas');
+
+  /**
+   * The visible stage, unmirrored, HEAD_FRAME_WIDTH wide: what the head
+   * tracker reads during the liveness turns. One canvas, reused: read it
+   * before the next call.
+   */
+  headFrame(): HTMLCanvasElement {
+    const vw = this.video.videoWidth;
+    const vh = this.video.videoHeight;
+    const stageRatio = 3 / 4;
+    let w = vw;
+    let h = vh;
+    if (vw / vh > stageRatio) w = vh * stageRatio;
+    else h = vw / stageRatio;
+    const c = this.headProbe;
+    if (c.width !== HEAD_FRAME_WIDTH) {
+      c.width = HEAD_FRAME_WIDTH;
+      c.height = Math.round(HEAD_FRAME_WIDTH / stageRatio);
+    }
+    c.getContext('2d')!.drawImage(this.video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, c.width, c.height);
+    return c;
   }
 
   /** The MRZ of a grabbed shot, read at its own resolution (at most twice the live width). */
