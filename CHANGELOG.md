@@ -6,6 +6,13 @@ Every change an integrator can see, newest first. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The welcome screen shows an illustration, a document and a face inside the
+  capture frame, in place of the VerifNer symbol alone, as the React Native,
+  Swift and Flutter SDKs do. A branding logo or initial still replaces it, and
+  the symbol stays in « Sécurisé par VerifNer ».
+
 ### Fixed
 
 - The selfie opens the front camera. It was asked as a preference next to a

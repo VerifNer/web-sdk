@@ -37,6 +37,14 @@ export const MARK =
   '<svg viewBox="8 6.5 32 35.5" aria-hidden="true"><path d="M33 26A9 9 0 0 1 15 26A12.5 12.5 0 0 1 40 26A16 16 0 0 1 8 26A19.5 19.5 0 0 1 27.5 6.5A2 2 0 0 1 27.5 10.5A15.5 15.5 0 0 0 12 26A12 12 0 0 0 36 26A8.5 8.5 0 0 0 19 26A5 5 0 0 0 29 26A2 2 0 0 1 33 26Z" fill="currentColor"/><path d="M22 25A2.5 2.5 0 1 0 27 25A2.5 2.5 0 1 0 22 25Z" fill="var(--vn-acc)"/></svg>';
 
 // Illustrations: drawn on a 240 × 150 canvas, in the SDK's own colours.
+
+/**
+ * The welcome screen, when no branding logo is set: a document and a face
+ * inside the capture frame. The same bytes as the React Native, Swift and
+ * Flutter SDKs, so keep it on one line.
+ */
+export const WELCOME_ILLUSTRATION =
+  '<svg viewBox="0 0 240 150" aria-hidden="true"><rect x="22" y="30" width="124" height="80" rx="9" fill="var(--vn-illo-1)" stroke="var(--vn-illo-2)"/><rect x="34" y="44" width="28" height="36" rx="4" fill="var(--vn-illo-2)"/><circle cx="48" cy="57" r="6.5" fill="var(--vn-illo-3)"/><path d="M37 78c2-7 20-7 22 0" fill="var(--vn-illo-3)"/><rect x="70" y="48" width="58" height="5" rx="2.5" fill="var(--vn-illo-2)"/><rect x="70" y="58" width="40" height="5" rx="2.5" fill="var(--vn-illo-2)"/><rect x="70" y="68" width="50" height="5" rx="2.5" fill="var(--vn-illo-2)"/><rect x="34" y="92" width="100" height="4" rx="2" fill="var(--vn-illo-3)" opacity=".7"/><rect x="134" y="38" width="76" height="98" rx="14" fill="var(--vn-illo-1)" stroke="var(--vn-illo-2)"/><circle cx="172" cy="76" r="17" fill="var(--vn-illo-3)"/><path d="M142 136c3-21 16-30 30-30s27 9 30 30z" fill="var(--vn-illo-3)"/><circle cx="166" cy="74" r="1.8" fill="var(--vn-illo-1)"/><circle cx="178" cy="74" r="1.8" fill="var(--vn-illo-1)"/><path d="M167 82c3 3 7 3 10 0" stroke="var(--vn-illo-1)" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="128" y="93" width="88" height="3.5" rx="1.75" fill="var(--vn-acc)" opacity=".85"/><g stroke="var(--vn-acc)" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M126 46V30H142"/><path d="M202 30H218V46"/><path d="M218 128V144H202"/><path d="M142 144H126V128"/></g></svg>';
 const corners = (x: number, y: number, w: number, h: number) => {
   const l = 16;
   return `<g stroke="var(--vn-acc)" stroke-width="3.5" stroke-linecap="round" fill="none">
