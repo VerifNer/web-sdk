@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { checkDigit, LAYOUT_SETS, model, MRZ_CLASSES, MRZ_LAYOUT, mrzChecks, readMrz, toGrayImage } from '../src/mrz.js';
+import { checkDigit, LAYOUT_SETS, model, MRZ_CLASSES, MRZ_LAYOUT, mrzChecks, readMrz, toGrayImage, turnClockwise } from '../src/mrz.js';
 
 // The ICAO 9303 specimen (Eriksson) and a TD1 card in the same spirit.
 const TD3 = ['P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<', 'L898902C36UTO7408122F1204159ZE184226B<<<<<10'];
@@ -61,4 +61,26 @@ test('reads the fictitious passport of the status page, and nothing in a blank p
   assert.equal(r.lines[1]!.slice(0, 10), '13PA048171');
   const blank = { data: new Uint8Array(960 * 680).fill(230), width: 960, height: 680 };
   assert.equal(readMrz(blank, 'TD3'), null);
+});
+
+test('turnClockwise moves the right edge to the bottom, read left to right', () => {
+  // 3 wide, 2 high: a b c / d e f
+  const g = { data: Uint8Array.from([1, 2, 3, 4, 5, 6]), width: 3, height: 2 };
+  const t = turnClockwise(g);
+  assert.equal(t.width, 2);
+  assert.equal(t.height, 3);
+  // d a / e b / f c
+  assert.deepEqual([...t.data], [4, 1, 5, 2, 6, 3]);
+});
+
+test('an MRZ printed up the side, as on the Cameroon card, is read once turned', async () => {
+  const file = fileURLToPath(new URL('./fixtures/specimen.jpg', import.meta.url));
+  const { data, info } = await sharp(file).resize({ width: 960 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const upright = toGrayImage(data, info.width, info.height);
+  // Turned a quarter counter-clockwise: the lines run up the right edge, bottom to top.
+  const side = turnClockwise(turnClockwise(turnClockwise(upright)));
+  assert.notEqual(readMrz(side, 'TD3')?.valid, true);
+  const r = readMrz(turnClockwise(side), 'TD3');
+  assert.ok(r, 'MRZ found');
+  assert.equal(r.valid, true, `${r.passed}/${r.total} check digits`);
 });

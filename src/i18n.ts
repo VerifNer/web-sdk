@@ -53,6 +53,7 @@ const S = {
   cniSubAes: ['Carte AES : recto et verso', 'AES card: front and back'],
   cniSubEcowas: ['Carte biométrique CEDEAO : recto et verso', 'ECOWAS biometric card: front and back'],
   cniSubGhana: ['Ghana Card : recto et verso', 'Ghana Card: front and back'],
+  cniSubCmr: ['Carte verticale : recto et verso', 'Upright card: front and back'],
   cniOld: ['Ancienne carte d’identité', 'Older ID card'],
   cniOldSub: ['Carte papier : une seule page', 'Paper card: a single page'],
   passport: ['Passeport', 'Passport'],
@@ -83,6 +84,8 @@ const S = {
   camSelfie: ['Selfie', 'Selfie'],
   placeCard: ['Placez la carte dans le cadre', 'Place the card in the frame'],
   placeBack: ['Les lignes de chiffres en bas doivent être nettes', 'The lines of characters at the bottom must be sharp'],
+  placeCardUpright: ['Tenez la carte debout dans le cadre', 'Hold the card upright in the frame'],
+  placeBackSide: ['Les lignes de chiffres sur le côté doivent être nettes', 'The lines of characters along the side must be sharp'],
   placePassport: ['Placez la page dans le cadre', 'Place the page in the frame'],
   placeOld: ['Placez toute la page dans le cadre', 'Place the whole page in the frame'],
   placeFace: ['Placez votre visage dans l’ovale', 'Place your face in the oval'],
@@ -132,6 +135,7 @@ const S = {
   // Back of the card
   flipTitle: ['Retournez votre carte', 'Turn your card over'],
   flipHelp: ['Photographiez maintenant le verso, avec ses lignes de chiffres en bas.', 'Now photograph the back, with its lines of characters at the bottom.'],
+  flipHelpSide: ['Photographiez maintenant le verso, la carte toujours debout, avec ses lignes de chiffres sur le côté.', 'Now photograph the back, the card still upright, with its lines of characters along the side.'],
   shootBack: ['Photographier le verso', 'Photograph the back'],
 
   // Selfie

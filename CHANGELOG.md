@@ -6,6 +6,14 @@ Every change an integrator can see, newest first. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Cameroon's identity card (2022) is offered for Cameroon, sent as a `cni`.
+  It is the first card held upright: a taller-than-wide frame, its own
+  pictures and instructions, and the back's MRZ, which runs up the right edge,
+  is read by the in-browser check once turned a quarter, so the shutter lights
+  up as it does for other cards. Cameroon joins the countries listed first.
+
 ## [0.7.0] - 2027-01-01
 
 ### Added

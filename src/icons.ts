@@ -72,8 +72,29 @@ function oldCardIllustration(): string {
     ${corners(x - 10, y - 8, w + 20, h + 16)}</svg>`;
 }
 
-export function documentIllustration(kind: 'cni' | 'cni_old' | 'passport' | 'back'): string {
+/** A card held upright (Cameroon's): portrait and fields on the front; on the back a QR code, fields and the MRZ up the right edge. */
+function verticalCardIllustration(back: boolean): string {
+  const w = 84;
+  const h = 132;
+  const x = (240 - w) / 2;
+  const y = (150 - h) / 2;
+  const lines = (n: number, top: number, left: number, width: number) =>
+    Array.from({ length: n }, (_, i) => `<rect x="${left}" y="${top + i * 9}" width="${i % 2 ? width * 0.7 : width}" height="4.5" rx="2.25" fill="var(--vn-illo-2)"/>`).join('');
+  const inside = back
+    ? `<rect x="${x + 10}" y="${y + 10}" width="30" height="30" rx="3" fill="var(--vn-illo-2)"/>${lines(6, y + 50, x + 10, 42)}` +
+      Array.from({ length: 3 }, (_, i) => `<rect x="${x + w - 24 + i * 7}" y="${y + 10}" width="4" height="${h - 20}" rx="2" fill="var(--vn-illo-3)" opacity=".7"/>`).join('')
+    : `<rect x="${x + 8}" y="${y + 10}" width="6" height="${h - 20}" rx="3" fill="var(--vn-illo-2)"/>
+    <rect x="${x + 22}" y="${y + 12}" width="48" height="54" rx="4" fill="var(--vn-illo-2)"/>
+    <circle cx="${x + 46}" cy="${y + 32}" r="10" fill="var(--vn-illo-3)"/><path d="M${x + 30} ${y + 64}c3-12 29-12 32 0" fill="var(--vn-illo-3)"/>
+    ${lines(5, y + 76, x + 22, 50)}`;
+  return `<svg viewBox="0 0 240 150" aria-hidden="true">
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--vn-illo-1)" stroke="var(--vn-illo-2)"/>
+    ${inside}${corners(x - 10, y - 6, w + 20, h + 12)}</svg>`;
+}
+
+export function documentIllustration(kind: 'cni' | 'cni_old' | 'cni_vertical' | 'passport' | 'back' | 'back_vertical'): string {
   if (kind === 'cni_old') return oldCardIllustration();
+  if (kind === 'cni_vertical' || kind === 'back_vertical') return verticalCardIllustration(kind === 'back_vertical');
   const passport = kind === 'passport';
   const w = passport ? 150 : 152;
   const h = passport ? 106 : 96;

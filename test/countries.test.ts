@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COUNTRY_CODES, NEARBY, allowedCountries, cardOf, countryName, countryOf, fold, hasPaperCard, searchCountries } from '../src/countries.js';
+import { COUNTRY_CODES, NEARBY, allowedCountries, cardOf, countryName, countryOf, fold, hasPaperCard, isVerticalCard, searchCountries } from '../src/countries.js';
 
 test('codes: alpha-3 and alpha-2 both name the country, unknown ones nothing', () => {
   assert.deepEqual(countryOf('ner'), { code: 'NER', alpha2: 'NE' });
@@ -25,6 +25,7 @@ test('cards: only where the extraction prompt describes one; the paper card is N
   assert.equal(cardOf('SEN'), 'ecowas');
   assert.equal(cardOf('CIV'), 'ecowas');
   assert.equal(cardOf('GHA'), 'ghana');
+  assert.equal(cardOf('CMR'), 'cmr');
   assert.equal(cardOf('NGA'), null);
   assert.equal(cardOf('FRA'), null);
   assert.equal(hasPaperCard('NER'), true);
@@ -58,8 +59,13 @@ test('search: a word start in either language, or the code, sorted by name', () 
 test('allowed countries: the option, cleaned; a card flow keeps the countries whose card is read', () => {
   assert.equal(allowedCountries(undefined, false).length, COUNTRY_CODES.length);
   assert.deepEqual(allowedCountries(['sn', 'NER', 'SEN', 'UTO'], false), ['SEN', 'NER']);
-  assert.deepEqual(allowedCountries(undefined, true).sort(), ['BFA', 'CIV', 'GHA', 'MLI', 'NER', 'SEN']);
+  assert.deepEqual(allowedCountries(undefined, true).sort(), ['BFA', 'CIV', 'CMR', 'GHA', 'MLI', 'NER', 'SEN']);
   assert.deepEqual(allowedCountries(['FRA', 'SEN'], true), ['SEN']);
   assert.deepEqual(allowedCountries(['FRA'], true), ['NER']);
   assert.deepEqual(allowedCountries(['UTO'], false), COUNTRY_CODES);
+});
+
+test("Cameroon's card is held upright; the other cards lie flat", () => {
+  assert.equal(isVerticalCard('CMR'), true);
+  for (const c of ['NER', 'MLI', 'BFA', 'SEN', 'CIV', 'GHA']) assert.equal(isVerticalCard(c), false, c);
 });

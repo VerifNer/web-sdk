@@ -3,7 +3,7 @@
 // glare-free view. Capture is a full-resolution grab: the guide plus a margin
 // for a document, the whole stage for a selfie.
 import { faceProblem, type FaceFinder, type FaceProblem } from './face.js';
-import { readMrz, toGrayImage, type MrzFormat, type MrzReading } from './mrz.js';
+import { readMrz, toGrayImage, turnClockwise, type MrzFormat, type MrzReading } from './mrz.js';
 import { assess, Stability, toGray, type FrameQuality } from './quality.js';
 
 export type Facing = 'environment' | 'user';
@@ -16,10 +16,12 @@ export interface Guide {
   oval: boolean;
 }
 
-export const GUIDES: Record<'cni' | 'cni_old' | 'passport' | 'selfie', Guide> = {
+export const GUIDES: Record<'cni' | 'cni_old' | 'cni_vertical' | 'passport' | 'selfie', Guide> = {
   cni: { ratio: 85.6 / 54, span: 0.9, oval: false },
   // The paper CNI: one page, taller than wide, photographed open.
   cni_old: { ratio: 0.72, span: 0.78, oval: false },
+  // A card held upright (Cameroon's): an ID-1 card, taller than wide.
+  cni_vertical: { ratio: 54 / 85.6, span: 0.7, oval: false },
   passport: { ratio: 125 / 88, span: 0.9, oval: false },
   selfie: { ratio: 0.78, span: 0.7, oval: true },
 };
@@ -57,6 +59,8 @@ export class Camera {
   faces: FaceFinder | null = null;
   /** The MRZ to read on this side (a passport's data page TD3, a card's back TD1); null: none. */
   mrz: MrzFormat | null = null;
+  /** The MRZ runs up the side (a vertical card's back): turn the region before reading it. */
+  mrzSideways = false;
   private readonly mrzProbe = document.createElement('canvas');
   private ticks = 0;
   private mrzValidAt = 0;
@@ -151,7 +155,8 @@ export class Camera {
     const ctx = this.mrzProbe.getContext('2d', { willReadFrequently: true })!;
     ctx.drawImage(this.video, r.x, r.y, r.w, r.h, 0, 0, w, h);
     try {
-      return readMrz(toGrayImage(ctx.getImageData(0, 0, w, h).data, w, h), this.mrz!);
+      const g = toGrayImage(ctx.getImageData(0, 0, w, h).data, w, h);
+      return readMrz(this.mrzSideways ? turnClockwise(g) : g, this.mrz!);
     } catch {
       return null;
     }
@@ -201,7 +206,7 @@ export class Camera {
   }
 
   /** The MRZ of a grabbed shot, read at its own resolution (at most twice the live width). */
-  static readShot(shot: { canvas: HTMLCanvasElement; width: number; height: number }, format: MrzFormat): MrzReading | null {
+  static readShot(shot: { canvas: HTMLCanvasElement; width: number; height: number }, format: MrzFormat, sideways = false): MrzReading | null {
     try {
       const scale = Math.min(1, (MRZ_LIVE_WIDTH * 2) / shot.width);
       const c = document.createElement('canvas');
@@ -209,7 +214,8 @@ export class Camera {
       c.height = Math.round(shot.height * scale);
       const ctx = c.getContext('2d', { willReadFrequently: true })!;
       ctx.drawImage(shot.canvas, 0, 0, c.width, c.height);
-      return readMrz(toGrayImage(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height), format);
+      const g = toGrayImage(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+      return readMrz(sideways ? turnClockwise(g) : g, format);
     } catch {
       return null;
     }
