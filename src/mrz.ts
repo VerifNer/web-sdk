@@ -38,6 +38,22 @@ export interface Gray {
   height: number;
 }
 
+/**
+ * `g` turned a quarter clockwise. A vertical card's MRZ runs up its right edge,
+ * bottom to top: turned, it lies along the bottom, left to right, where
+ * `readMrz` looks.
+ */
+export function turnClockwise(g: Gray): Gray {
+  const { width: W, height: H } = g;
+  const data = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    const col = H - 1 - y;
+    for (let x = 0; x < W; x++) data[x * H + col] = g.data[row + x]!;
+  }
+  return { data, width: H, height: W };
+}
+
 export function toGrayImage(rgba: Uint8ClampedArray | Uint8Array, width: number, height: number): Gray {
   const data = new Uint8Array(width * height);
   for (let i = 0, j = 0; i < data.length; i++, j += 4) data[i] = (rgba[j]! * 77 + rgba[j + 1]! * 150 + rgba[j + 2]! * 29) >> 8;

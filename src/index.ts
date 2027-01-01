@@ -17,7 +17,7 @@ import { HeadChallenge, type HeadHint, type Turn } from './headpose.js';
 import { DEFAULT_HEAD_MODEL_URL, loadHeadTracker, type HeadTracker } from './tracker.js';
 import { fileToJpeg, smallJpeg, toBase64, toJpeg } from './compress.js';
 import { FLIP_ILLUSTRATION, I, MARK, SELFIE_ILLUSTRATION, WELCOME_ILLUSTRATION, documentIllustration } from './icons.js';
-import { NEARBY, allowedCountries, cardOf, countryName, countryOf, hasPaperCard, searchCountries, type CardKind } from './countries.js';
+import { NEARBY, allowedCountries, cardOf, countryName, countryOf, hasPaperCard, isVerticalCard, searchCountries, type CardKind } from './countries.js';
 import { precheck, precheckMessage } from './precheck.js';
 import { t, type Key, type Lang } from './i18n.js';
 import type { FrameQuality } from './quality.js';
@@ -193,6 +193,11 @@ export function create(options: Options): Flow {
     if (o.documentType !== 'cni') list.push('passport');
     return list;
   };
+  /** The card is held upright (Cameroon's): its own frame and pictures, and the MRZ up the back's side. */
+  const vertical = () => docType === 'cni' && isVerticalCard(country);
+  /** The picture of the document being photographed. */
+  const pictureOf = (side: 'front' | 'back') =>
+    side === 'back' ? (vertical() ? 'back_vertical' : 'back') : vertical() ? 'cni_vertical' : docType;
   /** Keep the chosen document if the country offers it, else take its first. */
   const fitDoc = () => {
     const offered = docsFor(country);
@@ -456,7 +461,7 @@ export function create(options: Options): Flow {
       case 'front':
         return cameraScreen('front');
       case 'review':
-        return review('front', sample(documentIllustration(docType)));
+        return review('front', sample(documentIllustration(pictureOf('front'))));
       case 'flip':
         docType = 'cni';
         return flip();
@@ -572,7 +577,7 @@ export function create(options: Options): Flow {
   }
 
   /** The card's description: what this country's card is called, and that both sides are photographed. */
-  const CARD_SUB: Record<CardKind, Key> = { ner: 'cniSub', aes: 'cniSubAes', ecowas: 'cniSubEcowas', ghana: 'cniSubGhana' };
+  const CARD_SUB: Record<CardKind, Key> = { ner: 'cniSub', aes: 'cniSubAes', ecowas: 'cniSubEcowas', ghana: 'cniSubGhana', cmr: 'cniSubCmr' };
 
   function chooseDocument() {
     fitDoc();
@@ -686,7 +691,7 @@ export function create(options: Options): Flow {
       help: T(passport ? 'prepHelpPassport' : old ? 'prepHelpOld' : 'prepHelpCni'),
       content: [
         summary,
-        illustration(documentIllustration(docType)),
+        illustration(documentIllustration(pictureOf('front'))),
         tips([
           [I.sun, 'tipLight'],
           // A passport or the paper card folds and is held in the hand.
@@ -736,7 +741,7 @@ export function create(options: Options): Flow {
 
   // ── 4. Camera ───────────────────────────────────────────────────────────
   function guideFor(kind: Kind): Guide {
-    return kind === 'selfie' ? GUIDES.selfie : GUIDES[docType];
+    return kind === 'selfie' ? GUIDES.selfie : vertical() ? GUIDES.cni_vertical : GUIDES[docType];
   }
 
   function cameraScreen(kind: Kind) {
@@ -746,7 +751,9 @@ export function create(options: Options): Flow {
     root.classList.add('vn-cam');
     const doc = kind === 'selfie' ? null : kind === 'back' ? 'back' : docType;
     const title = T(doc === null ? 'camSelfie' : doc === 'back' ? 'camBack' : doc === 'passport' ? 'camPassport' : doc === 'cni_old' ? 'camOld' : 'camFront');
-    const instruction = T(doc === null ? 'placeFace' : doc === 'back' ? 'placeBack' : doc === 'passport' ? 'placePassport' : doc === 'cni_old' ? 'placeOld' : 'placeCard');
+    const instruction = T(
+      doc === null ? 'placeFace' : doc === 'back' ? (vertical() ? 'placeBackSide' : 'placeBack') : doc === 'passport' ? 'placePassport' : doc === 'cni_old' ? 'placeOld' : vertical() ? 'placeCardUpright' : 'placeCard',
+    );
 
     const top = h('div', 'vn-top');
     const start = h('div', 'vn-slot');
@@ -765,7 +772,7 @@ export function create(options: Options): Flow {
     video.muted = true;
     // The preview shows a stand-in scene instead of the camera.
     const scene = h('div', 'vn-fakecam');
-    scene.innerHTML = kind === 'selfie' ? SELFIE_ILLUSTRATION : documentIllustration(kind === 'back' ? 'back' : docType);
+    scene.innerHTML = kind === 'selfie' ? SELFIE_ILLUSTRATION : documentIllustration(pictureOf(kind === 'back' ? 'back' : 'front'));
     const frame = h('div', 'vn-frame');
     const guide = guideFor(kind);
     if (guide.oval) frame.classList.add('vn-oval');
@@ -809,6 +816,7 @@ export function create(options: Options): Flow {
     }
     // The side that carries the MRZ: a passport's photo page, a card's back (the paper CNI has none).
     const mrzFormat: MrzFormat | null = !o.mrzCheck ? null : kind === 'front' && docType === 'passport' ? 'TD3' : kind === 'back' && docType === 'cni' ? 'TD1' : null;
+    const mrzSideways = kind === 'back' && vertical();
     let firing = false;
     const snap = async () => {
       if (firing || !camera) return;
@@ -816,7 +824,7 @@ export function create(options: Options): Flow {
       const g = camera.grab(kind !== 'selfie');
       if (mrzFormat) {
         stopCamera();
-        return review(kind, await toJpeg(g.canvas, g.width, g.height), Camera.readShot(g, mrzFormat)?.valid ?? false);
+        return review(kind, await toJpeg(g.canvas, g.width, g.height), Camera.readShot(g, mrzFormat, mrzSideways)?.valid ?? false);
       }
       if (kind === 'selfie' && o.liveness) {
         // The frontal shot is the reference; the burst that follows is measured against it.
@@ -857,6 +865,7 @@ export function create(options: Options): Flow {
       },
     });
     camera.mrz = mrzFormat;
+    camera.mrzSideways = mrzSideways;
     // The head tracker is large: it downloads while the document is photographed.
     if (o.selfie && o.liveness && o.headModel !== false) void loadHeadTracker(o.headModel ?? DEFAULT_HEAD_MODEL_URL);
     if (kind === 'selfie' && o.faceModel !== false) {
@@ -1144,8 +1153,8 @@ export function create(options: Options): Flow {
       key: 'flip',
       step: 'prepare',
       title: T('flipTitle'),
-      help: T('flipHelp'),
-      content: [illustration(FLIP_ILLUSTRATION), illustration(documentIllustration('back')), uploadTile('back')],
+      help: T(vertical() ? 'flipHelpSide' : 'flipHelp'),
+      content: [illustration(FLIP_ILLUSTRATION), illustration(documentIllustration(pictureOf('back'))), uploadTile('back')],
       foot: [button(T('shootBack'), () => cameraScreen('back'), true, I.camera)],
     });
   }

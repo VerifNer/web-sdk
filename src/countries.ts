@@ -52,15 +52,23 @@ export interface Country {
 export const COUNTRY_CODES: string[] = Object.values(ALPHA3);
 
 /** Shown first, before the alphabetical list: the countries whose cards are read, and their neighbours. */
-export const NEARBY = ['NER', 'MLI', 'BFA', 'SEN', 'CIV', 'GHA', 'NGA', 'BEN', 'TGO', 'TCD'];
+export const NEARBY = ['NER', 'MLI', 'BFA', 'SEN', 'CIV', 'GHA', 'CMR', 'NGA', 'BEN', 'TGO', 'TCD'];
 
 /** Which identity card is read for a country, and how the picker describes it. */
-export type CardKind = 'aes' | 'ner' | 'ecowas' | 'ghana';
-const CARDS: Record<string, CardKind> = { NER: 'ner', MLI: 'aes', BFA: 'aes', SEN: 'ecowas', CIV: 'ecowas', GHA: 'ghana' };
+export type CardKind = 'aes' | 'ner' | 'ecowas' | 'ghana' | 'cmr';
+const CARDS: Record<string, CardKind> = { NER: 'ner', MLI: 'aes', BFA: 'aes', SEN: 'ecowas', CIV: 'ecowas', GHA: 'ghana', CMR: 'cmr' };
 
 /** The card read for this country, or null: then only the passport is offered. */
 export function cardOf(code: string): CardKind | null {
   return CARDS[code] ?? null;
+}
+
+/**
+ * Cards held upright, taller than wide: Cameroon's (2022), whose MRZ runs up
+ * the right edge of the back, read from bottom to top.
+ */
+export function isVerticalCard(code: string): boolean {
+  return code === 'CMR';
 }
 
 /** The paper CNI (one page, no MRZ) exists only in Niger. */
