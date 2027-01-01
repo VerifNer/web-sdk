@@ -39,7 +39,7 @@ person back with `redirect_url`: see
 
 ## Quick start
 
-    <script src="https://cdn.verifner.com/web/0.6/verifner.iife.js"></script>
+    <script src="https://cdn.verifner.com/web/0.7/verifner.iife.js"></script>
     <div id="kyc"></div>
     <script>
       VerifNer.create({
@@ -67,8 +67,8 @@ Or `npm install @verifner/web`, then `import { create } from '@verifner/web'`.
 
 ## Loading
 
-`cdn.verifner.com/web/0.6/` always holds the latest 0.6.x; pin an exact
-version, with Subresource Integrity, from `cdn.verifner.com/web/0.6.0/`
+`cdn.verifner.com/web/0.7/` always holds the latest 0.7.x; pin an exact
+version, with Subresource Integrity, from `cdn.verifner.com/web/0.7.0/`
 (hashes in `cdn.verifner.com/web/index.json`). The same files are on npm and
 on jsDelivr. The SDK fetches its font, flags and face detector from
 cdn.verifner.com; a Content Security Policy needs it in `font-src`,
