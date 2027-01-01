@@ -40,8 +40,8 @@ export const CSS = `
 .vn-center{text-align:center;align-items:center}
 .vn-label{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--vn-soft);margin:28px 0 10px}
 
-.vn-logo{width:56px;height:56px;margin:12px auto 20px;color:var(--vn-text)}
-.vn-logo svg{width:56px;height:56px}
+.vn-welcomeillo{display:block;width:224px;height:140px;margin:4px auto 16px}
+.vn-welcomeillo svg{width:224px;height:140px}
 .vn-pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--vn-border);font-size:15px;font-weight:600;color:var(--vn-mid);margin-top:18px}
 .vn-pill svg{width:17px;height:17px}
 .vn-steps{display:flex;flex-direction:column;margin:28px 0 0;text-align:left;width:100%}

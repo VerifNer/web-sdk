@@ -21,6 +21,10 @@ Every change an integrator can see, newest first. The format follows
 - Without head tracking (or while it cannot load), each direction of the timed
   challenge lasts 3 s instead of 2.2 s, a frame every 600 ms, and the
   instructions say to turn gently.
+- The welcome screen shows an illustration, a document and a face inside the
+  capture frame, in place of the VerifNer symbol alone, as the React Native,
+  Swift and Flutter SDKs do. A branding logo or initial still replaces it, and
+  the symbol stays in « Sécurisé par VerifNer ».
 
 ### Fixed
 

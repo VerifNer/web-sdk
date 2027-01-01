@@ -16,7 +16,7 @@ import { arrowFor, Burst, pickChallenge, type Direction } from './liveness.js';
 import { HeadChallenge, type HeadHint, type Turn } from './headpose.js';
 import { DEFAULT_HEAD_MODEL_URL, loadHeadTracker, type HeadTracker } from './tracker.js';
 import { fileToJpeg, smallJpeg, toBase64, toJpeg } from './compress.js';
-import { FLIP_ILLUSTRATION, I, MARK, SELFIE_ILLUSTRATION, documentIllustration } from './icons.js';
+import { FLIP_ILLUSTRATION, I, MARK, SELFIE_ILLUSTRATION, WELCOME_ILLUSTRATION, documentIllustration } from './icons.js';
 import { NEARBY, allowedCountries, cardOf, countryName, countryOf, hasPaperCard, searchCountries, type CardKind } from './countries.js';
 import { precheck, precheckMessage } from './precheck.js';
 import { t, type Key, type Lang } from './i18n.js';
@@ -520,7 +520,8 @@ export function create(options: Options): Flow {
 
   // ── 1. Welcome ──────────────────────────────────────────────────────────
   function welcome() {
-    let logo: HTMLElement = svg(MARK, 'vn-logo');
+    // Decorative, drawn bare (no surface box as under the other screens' illustrations), as in the mobile SDKs.
+    let logo: HTMLElement = svg(WELCOME_ILLUSTRATION, 'vn-welcomeillo');
     if (brand?.logo) {
       const img = h('img', 'vn-brandlogo');
       img.src = brand.logo;
